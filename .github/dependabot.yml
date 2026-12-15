@@ -1,0 +1,12 @@
+# Dependency updates for the GitHub Actions in .github/workflows (pinned by commit SHA, the tag in a comment):
+# one grouped pull request a month. The container's Python package is hash-locked in deploy/requirements.lock and
+# bumped by hand (CONTRIBUTING.md).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
