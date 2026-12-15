@@ -17,7 +17,8 @@ Thanks for your interest in improving agent-console. Please read the
   `scripts/scan-private.sh` on the tree and on the new commits (messages,
   added lines; author and committer must be GitHub noreply addresses).
 - **Standard library only** on the host. The container adds `cryptography`
-  for passkeys.
+  for passkeys, installed from `deploy/requirements.lock` with
+  `--require-hashes`.
 - **One file for the page.** `console/index.html` has no build step and
   makes no external requests.
 
@@ -34,6 +35,22 @@ scripts/scan-private.sh --history origin/main..HEAD   # your commits: messages, 
 
 CI runs the scan, ruff, the tests on Python 3.11 and 3.13, and an image
 build; it must be green before a PR can merge.
+
+## Dependencies and the image
+
+- **cryptography** (the container's only package): change the version in
+  `deploy/requirements.txt` and `requirements-dev.txt` together, then
+  regenerate the hash lock from `deploy/`:
+  `uv pip compile requirements.txt --generate-hashes --universal
+  --python-version 3.13 -o requirements.lock`. Check it in a fresh venv
+  (`pip install --require-hashes -r deploy/requirements.lock`) and let CI's
+  image build confirm the Alpine wheels.
+- **Base image** (`python:3.13-alpine` in `deploy/Dockerfile`): pinned by
+  tag, so a rebuild with `docker compose build --pull` takes its newest
+  patch image; moving to a new Python minor is a change to that `FROM`
+  line, with the tests run on that version.
+- **GitHub Actions** are pinned by commit SHA (the tag in a comment);
+  Dependabot proposes updates monthly (`.github/dependabot.yml`).
 
 ## Pull requests
 

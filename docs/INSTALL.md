@@ -16,8 +16,11 @@ sudo install -d -o "$USER" -g "$USER" -m 750 /opt/agent-console
 curl -L https://github.com/pennico/agent-console/releases/download/v0.1.0/agent-console-0.1.0.tar.gz \
   | tar -xz --strip-components=1 -C /opt/agent-console      # or: git clone https://github.com/pennico/agent-console /opt/agent-console
 cd /opt/agent-console
-cp console/agent-console.py console/agent-status.py console/term.py deploy/Dockerfile deploy/docker-compose.yml .
+cp console/agent-console.py console/agent-status.py console/term.py deploy/Dockerfile deploy/requirements.lock deploy/docker-compose.yml .
 ```
+
+`deploy/requirements.lock` (the image's hash-locked Python packages) ships from the first release after 0.2.0; with an
+older tarball, leave it out of the `cp` (here and under Update): that release's Dockerfile does not use it.
 
 ## 2. Config, owner login and password
 
@@ -139,10 +142,10 @@ ports, put them in `/etc/agent-console/env` (`CONSOLE_ORIGIN`,
 ```bash
 cd /opt/agent-console
 curl -L https://github.com/pennico/agent-console/releases/download/vX.Y.Z/agent-console-X.Y.Z.tar.gz | tar -xz --strip-components=1
-cp console/agent-console.py console/agent-status.py console/term.py deploy/Dockerfile deploy/docker-compose.yml .
+cp console/agent-console.py console/agent-status.py console/term.py deploy/Dockerfile deploy/requirements.lock deploy/docker-compose.yml .
 install -m 644 console/index.html /var/lib/agent-console/web/
 sudo systemctl restart "agent-console-runner@$USER" "agent-console-term@$USER"
-docker compose up -d --build
+docker compose build --pull && docker compose up -d     # --pull: the newest image of the base tag
 ```
 
 ## Uninstall

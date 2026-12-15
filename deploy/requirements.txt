@@ -1,0 +1,3 @@
+# The container's only third-party package: cryptography verifies passkey (Touch ID / Face ID) signatures.
+# Keep the version equal to requirements-dev.txt. Hash-locked in requirements.lock (see CONTRIBUTING.md).
+cryptography==50.0.0

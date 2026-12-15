@@ -4,6 +4,12 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## [Unreleased]
 
+- **Hash-locked container package**: the image installs `cryptography` from
+  `deploy/requirements.lock` with `pip install --require-hashes`; copy that
+  file next to the Dockerfile when you install or update
+  (docs/INSTALL.md). The update rebuilds with `--pull`. Dependabot watches
+  the GitHub Actions; CONTRIBUTING.md says how to bump the lock and the base
+  image.
 - **The agent loop is optional**: a config without a `[runner]` section has no
   agent loop. The collector then writes `"agent_runner": null` and never reads
   the runner's folders or container; the page leaves out the runner section,
