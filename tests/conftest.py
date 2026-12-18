@@ -10,8 +10,10 @@ must never reach the page are planted as SECRET-… strings.
 import importlib.util
 import json
 import os
+import shutil
 import stat
 import sys
+import tempfile
 import textwrap
 import time
 from pathlib import Path
@@ -90,7 +92,7 @@ def _exe(path, body):
 
 
 @pytest.fixture
-def site(tmp_path, monkeypatch):
+def site(tmp_path, monkeypatch, request):
     """A fake server; returns a dict of its paths. Sets PATH, AGENT_CONSOLE_CONFIG and friends."""
     t = tmp_path
     now = time.time()
@@ -158,7 +160,14 @@ def site(tmp_path, monkeypatch):
                                                     "users": ["agent-runner"], "cred": "GH_TOKEN", "stored": "runner .env"}]}))
     web = t / "web"; web.mkdir()
     (web / "index.html").write_text("<!doctype html><title>test</title>")
-    run_dir = t / "run"; run_dir.mkdir()
+    run_dir = t / "run"
+    if len(str(run_dir / "runner.sock")) > 100:
+        # macOS allows 104 bytes in a Unix socket path and its pytest temp folders (/private/var/folders/…) are
+        # longer, so the runner could not bind: give the socket a short folder there
+        run_dir = Path(tempfile.mkdtemp(prefix="ac-run-", dir="/tmp"))
+        request.addfinalizer(lambda: shutil.rmtree(run_dir, ignore_errors=True))
+    else:
+        run_dir.mkdir()
     state = t / "state"; state.mkdir()
     password = t / "password"
     log = t / "actions.log"
