@@ -2,6 +2,7 @@
 Also runs the page against that status.json (node, if installed)."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,8 @@ def test_host_facts(status):
     assert h["hostname"] and h["kernel"] and h["cpus"] >= 1
     assert h["disks"][0]["path"] == "/" and h["disks"][0]["total"] > 0
     assert h["containers"] == {"running": 3, "total": 4}
-    assert h["memory"]["total"] > 0 and h["uptime_s"] >= 0
+    if os.path.exists("/proc/meminfo"):   # memory and uptime come from /proc: Linux only (the console's host)
+        assert h["memory"]["total"] > 0 and h["uptime_s"] >= 0
 
 
 def test_site_block_and_ledger(status):
